@@ -1,0 +1,4 @@
+build/
+*.kpa
+*.elf
+__pycache__/
