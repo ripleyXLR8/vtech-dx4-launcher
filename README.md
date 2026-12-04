@@ -225,7 +225,8 @@ Delete `VTE_DATA\LL\APPS\58-575203-200-999.kpa` from the watch, and the `.BIN` f
 - When a program ends, the watch goes back to its own menu, not to the Launcher.
 - Tested on a single watch, with the French catalogue. Whether a package built for one watch works on another
   is not known yet: see [issue #1](https://github.com/ripleyXLR8/vtech-dx4-launcher/issues/1).
-- Program tested with the Launcher: a Doom port (not included). The `HELLO.BIN` example follows the same rules.
+- Program tested with the Launcher: [Doom, with sound and music](https://github.com/ripleyXLR8/vtech-dx4-doom). The
+  `HELLO.BIN` example follows the same rules.
 
 ## License
 
