@@ -1,4 +1,4 @@
-# DX4 Launcher v0.1
+# DX4 Launcher v0.2
 
 <img src="launcher_icon.png" width="96" align="right" alt="icône du Launcher">
 
@@ -27,7 +27,7 @@ programmes `.BIN` posés à la racine de la montre et lance celui que l'on touch
 8. [Désinstaller](#8-désinstaller)
 9. [Dépannage](#9-dépannage)
 10. [Comment ça marche](#10-comment-ça-marche)
-11. [Limites de la v0.1](#11-limites-de-la-v01)
+11. [Limites de la v0.2](#11-limites-de-la-v02)
 
 ---
 
@@ -43,8 +43,12 @@ programmes `.BIN` posés à la racine de la montre et lance celui que l'on touch
 
 ## 2. Récupérer le jeu hôte
 
-Le Launcher utilise comme « enveloppe » le paquet du jeu gratuit **58-575203-200-317**. Son nom dépend
-de la langue : *Devine pâquerette* (FR), *Ask Flora* (EN), *Ja oder Nein?* (DE)…
+Pour construire le Launcher, il faut l'**en-tête** du paquet du jeu gratuit **58-575203-200-317**. Le nom de ce
+jeu dépend de la langue : *Devine pâquerette* (FR), *Ask Flora* (EN), *Ja oder Nein?* (DE)…
+
+On ne reprend que ses 0x600 premiers octets et son bloc d'informations. L'en-tête contient un bloc chiffré, une
+clé et un masque qu'on ne sait pas fabriquer sans la clé de VTech. Tout le reste (code, titres, icône) est
+construit par `tools/mkkpa.py`. Aucun contenu du jeu ne se retrouve dans le Launcher, qui pèse **92 Ko**.
 
 1. Avec le logiciel VTech, téléchargez ce jeu sur la montre.
 2. Le logiciel en garde une copie sur le PC. Sous Windows, elle se trouve dans :
@@ -53,7 +57,7 @@ de la langue : *Devine pâquerette* (FR), *Ask Flora* (EN), *Ja oder Nein?* (DE)
    ```
    (`<version_langue>` vaut par exemple `1705_FR_fre`.)
 
-Le vrai jeu reste installé et utilisable : le Launcher en fait une **copie modifiée**, avec un autre numéro.
+Le vrai jeu reste installé et utilisable : le Launcher est une appli à part, avec un autre numéro (`-999`).
 
 ## 3. Construire le Launcher
 
@@ -202,21 +206,29 @@ souhaitez.
 - Le masque est propre à chaque application. `tools/kpa_tool.py` le retrouve à partir des secteurs de
   remplissage.
 - La section `0x8000` contient le code ARM, copié à `0x2E0000` puis exécuté. La montre ne vérifie pas son
-  contenu. `tools/pack.py` y place le Launcher et rebrouille le tout.
+  contenu : le chargeur contrôle seulement que le fichier fait plus de 255 octets.
 - Pour dresser la liste des applications, la montre vérifie la forme du paquet et la langue, mais **ni le nom
-  du fichier ni le numéro**. `tools/brand.py` donne donc au paquet le numéro `-999`, le titre « Launcher » et une
-  icône. Les titres sont dans les sections `0x8012` à `0x8017`, une par langue. L'icône est dans la section
-  `0x801B` : 64×64 et 128×128, 4 octets A, B, G, R par pixel.
+  du fichier ni le numéro**.
+- `tools/mkkpa.py` construit donc un paquet minimal. Il reprend l'en-tête et le bloc d'informations de la -317,
+  y met le numéro `-999`, et réécrit les tables de sections :
+  - `0x8000` : le code ;
+  - `0x8012` à `0x8018` : les titres du menu, une section par langue ;
+  - `0x801B` : l'icône, en 64×64 et 128×128 (cette dernière rangée en 4 tuiles de 64×64), 4 octets A, B, G, R
+    par pixel.
+
+  Le menu ne lit rien d'autre, et les sections de ressources des jeux (`0x8001`, `0x8002`, `0x8008`…) sont
+  facultatives.
 - `tools/launcher_icon.py` dessine l'icône en pixel art.
 - Le Launcher déclare une carte mémoire dont la zone n°9 (768 Ko à `0x3C1100`) accueille les programmes. Il
   liste `A:\*.BIN` avec les fonctions `findfirst`/`findnext` du firmware, charge le fichier choisi à son adresse,
   met le `.bss` à zéro et y saute.
 
-## 11. Limites de la v0.1
+## 11. Limites de la v0.2
 
 - 7 programmes au maximum, sans défilement.
 - La fin d'un programme ramène au menu de la montre, pas au Launcher.
-- Testé sur une seule montre, avec le catalogue français.
+- Testé sur une seule montre, avec le catalogue français. On ne sait pas encore si un paquet construit pour
+  une montre fonctionne sur une autre : voir l'[issue #1](https://github.com/ripleyXLR8/dx4-launcher/issues/1).
 - Programme testé avec le Launcher : un portage de Doom (non inclus). L'exemple `HELLO.BIN` est construit
   selon les mêmes règles.
 

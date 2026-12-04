@@ -21,8 +21,6 @@ for e in build/launcher.elf build/hello.elf; do
     [ "$("$OBJDUMP" -d "$e" | grep -c blx || true)" = 0 ] || { echo "$e contains BLX (not ARMv4T)"; exit 1; }
 done
 
-"$PY" tools/pack.py "$HOST" build/launcher.bin build/host.kpa
 "$PY" tools/launcher_icon.py build/launcher_icon.png
-"$PY" tools/brand.py build/host.kpa build/58-575203-200-999.kpa 58-575203-200-999 Launcher build/launcher_icon.png
-rm build/host.kpa
+"$PY" tools/mkkpa.py "$HOST" build/58-575203-200-999.kpa build/launcher.bin 58-575203-200-999 Launcher build/launcher_icon.png
 echo "done: build/58-575203-200-999.kpa, build/HELLO.BIN"

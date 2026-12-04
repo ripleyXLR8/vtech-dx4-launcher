@@ -1,4 +1,4 @@
-/* DX4 homebrew launcher v0.1 (runs at 0x2e0000 as the code of a host app). Lists A:\*.BIN, draws the names with a built-in
+/* DX4 homebrew launcher v0.2 (runs at 0x2e0000 as the code of a host app). Lists A:\*.BIN, draws the names with a built-in
  * 5x7 font, and on a touch loads the chosen file into pool [9] and jumps to it.
  * A .BIN starts with the app header {load, entry, init_size, total_size}; load must be PROG_POOL.
  * Directory API: findfirst 0x7ec(pattern, blk, attr) / findnext 0x7f0(blk),
