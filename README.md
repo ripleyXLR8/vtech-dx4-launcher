@@ -7,6 +7,13 @@ A homebrew program launcher for the VTech **KidiZoom Smartwatch DX4**.
 The Launcher installs as an extra game **without replacing any app**. It lists the `.BIN` programs at the root
 of the watch and runs the one you tap.
 
+**Programs for the Launcher:**
+
+- 🎮 **[Game Boy emulator](https://github.com/ripleyXLR8/vtech-dx4-gameboy)**: original Game Boy games at full
+  speed, with sound and touch controls ([download](https://github.com/ripleyXLR8/vtech-dx4-gameboy/releases)).
+- 🔫 **[Doom](https://github.com/ripleyXLR8/vtech-dx4-doom)**: the shareware episode with sound effects and OPL2
+  music ([download](https://github.com/ripleyXLR8/vtech-dx4-doom/releases)).
+
 > **Unofficial project**, not affiliated with VTech. It changes the contents of a device made for children:
 > use it at your own risk. The Launcher writes nothing to the watch firmware, and uninstalling it means
 > deleting one file.
@@ -225,8 +232,9 @@ Delete `VTE_DATA\LL\APPS\58-575203-200-999.kpa` from the watch, and the `.BIN` f
 - When a program ends, the watch goes back to its own menu, not to the Launcher.
 - Tested on a single watch, with the French catalogue. Whether a package built for one watch works on another
   is not known yet: see [issue #1](https://github.com/ripleyXLR8/vtech-dx4-launcher/issues/1).
-- Program tested with the Launcher: [Doom, with sound and music](https://github.com/ripleyXLR8/vtech-dx4-doom). The
-  `HELLO.BIN` example follows the same rules.
+- Programs tested with the Launcher: [Doom](https://github.com/ripleyXLR8/vtech-dx4-doom) and the
+  [Game Boy emulator](https://github.com/ripleyXLR8/vtech-dx4-gameboy). The `HELLO.BIN` example follows the same
+  rules.
 
 ## License
 
