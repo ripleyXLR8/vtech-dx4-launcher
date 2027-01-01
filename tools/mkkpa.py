@@ -36,16 +36,33 @@ for s in strings:
     pos += len(s) + 1
 text = table + b''.join(s + b'\0' for s in strings)
 
+# Follow the host's own section layout: table 1 holds the localized menu-title sections plus the icon,
+# table 2 holds common resources (code, plus any extra title sections the host puts there). Hosts differ
+# (e.g. 58-575200-200-317 has 6 title sections and icon 0x801a; 58-575203-200-317 has icon 0x801b).
+hinfo = host[INFO:INFO + 0x400]
+n1 = struct.unpack_from('<H', hinfo, 0xc)[0]
+t1_host = [struct.unpack_from('<HII', hinfo, 0xe + 10 * i) for i in range(n1)]
+assert t1_host, 'host has no section table 1'
+icon_sid = t1_host[-1][0]                                    # last entry is the icon (largest section)
+lang_sids = [sid for sid, _, _ in t1_host[:-1]]
+n2 = struct.unpack_from('<H', hinfo, 0x80)[0]
+extra_title_sids = [struct.unpack_from('<HHII', hinfo, 0x82 + 12 * i)[1] for i in range(n2)]
+extra_title_sids = [sid for sid in extra_title_sids if 0x8012 <= sid <= 0x8018]
+print('host layout: title sections', [hex(x) for x in lang_sids], 'icon', hex(icon_sid),
+      'extra title sections', [hex(x) for x in extra_title_sids])
+
 big = Image.open(icon_png).convert('RGBA').resize((128, 128), Image.NEAREST)
 small = big.resize((64, 64), Image.NEAREST)
-abgr = lambda im: b''.join(bytes((a, b, g, r)) for r, g, b, a in im.get_flattened_data())
+abgr = lambda im: b''.join(bytes((a, b, g, r)) for r, g, b, a in
+                               getattr(im, 'get_flattened_data', im.getdata)())
 icon = struct.pack('<HHII', 64, 64, 0x200, 0x4000) + struct.pack('<HHII', 128, 128, 0x4200, 0x10000)
 icon = icon.ljust(0x200, b'\0') + abgr(small) + b''.join(
     abgr(big.crop((x, y, x + 64, y + 64))) for y in (0, 64) for x in (0, 64))
 
 # Payload layout (offsets from the info block; the payload starts at +0x400).
 sections, pos = {}, 0x400
-for sid, data in [(0x8000, prog)] + [(sid, text) for sid in range(0x8012, 0x8019)] + [(0x801b, icon)]:
+for sid, data in ([(0x8000, prog)] + [(sid, text) for sid in lang_sids + extra_title_sids]
+                  + [(icon_sid, icon)]):
     sections[sid] = (pos, data)
     pos += align(len(data))
 total = INFO + pos
@@ -56,8 +73,8 @@ info = bytearray(0x400)
 info[:] = d[INFO:INFO + 0x400]
 info[0xc:0x80] = bytes(0x74)
 info[0x80:0x200] = bytes(0x180)
-t1 = [0x8012, 0x8013, 0x8014, 0x8015, 0x8016, 0x8017, 0x801b]
-t2 = [0x8000, 0x8018]
+t1 = lang_sids + [icon_sid]
+t2 = [0x8000] + extra_title_sids
 struct.pack_into('<H', info, 0xc, len(t1))
 for i, sid in enumerate(t1):
     struct.pack_into('<HII', info, 0xe + 10 * i, sid, sections[sid][0], len(sections[sid][1]))

@@ -21,6 +21,13 @@ for e in build/launcher.elf build/hello.elf; do
     [ "$("$OBJDUMP" -d "$e" | grep -c blx || true)" = 0 ] || { echo "$e contains BLX (not ARMv4T)"; exit 1; }
 done
 
+APP_ID="$("$PY" - "$HOST" <<'PYEOF'
+import struct, sys
+d = open(sys.argv[1], 'rb').read()
+host_id = d[0x600 + 0x21c:0x600 + 0x21c + 17].decode('ascii')
+print(host_id[:14] + '999')
+PYEOF
+)"
 "$PY" tools/launcher_icon.py build/launcher_icon.png
-"$PY" tools/mkkpa.py "$HOST" build/58-575203-200-999.kpa build/launcher.bin 58-575203-200-999 Launcher build/launcher_icon.png
-echo "done: build/58-575203-200-999.kpa, build/HELLO.BIN"
+"$PY" tools/mkkpa.py "$HOST" "build/$APP_ID.kpa" build/launcher.bin "$APP_ID" Launcher build/launcher_icon.png
+echo "done: build/$APP_ID.kpa, build/HELLO.BIN"
